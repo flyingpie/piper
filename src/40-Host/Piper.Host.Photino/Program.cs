@@ -1,4 +1,6 @@
 using System.Threading.Tasks;
+using BlazorHMR.PhotinoX;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Photino.Blazor;
@@ -14,10 +16,12 @@ internal static class Program
 	{
 		var builder = PhotinoBlazorApp.CreateBuilder(args);
 
-		builder.Services.AddPiper();
 		builder.Services.AddSingleton<ILoggerProvider>(BlazorLoggerProvider.Instance);
 
 		builder.RootComponents.Add<App>("app");
+
+		builder.UseHotReload(ConfigureServices);
+		// ConfigureServices(builder.Services, builder.Configuration);
 
 		await using var app = builder.Build();
 
@@ -28,5 +32,14 @@ internal static class Program
 		app.Run();
 
 		return 0;
+	}
+
+	/// <summary>
+	/// Registers the app services.
+	/// Kept separate (and static) so hot reload can call it again, for every new version of this assembly.
+	/// </summary>
+	public static void ConfigureServices(IServiceCollection services)
+	{
+		services.AddPiper();
 	}
 }
